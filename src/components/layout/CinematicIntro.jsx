@@ -1,75 +1,49 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
+import { BrandLogoMark } from '../ui/Doodles';
 
 const CinematicIntro = ({ onComplete }) => {
     const [isVisible, setIsVisible] = useState(true);
 
     useEffect(() => {
-        // Start exit animation after a delay
         const timer = setTimeout(() => {
             setIsVisible(false);
-        }, 2000); // Hold for 2 seconds
-
+        }, 1250);
         return () => clearTimeout(timer);
     }, []);
 
     return (
         <AnimatePresence onExitComplete={onComplete}>
             {isVisible && (
-                <motion.div
-                    className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden pointer-events-none touch-none"
+                <Motion.div
+                    className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden pointer-events-none touch-none bg-[#FAF8F2]"
                     initial={{ opacity: 1 }}
-                    exit={{ opacity: 0, transition: { duration: 0.8, delay: 0.4 } }}
+                    exit={{ opacity: 0, transition: { duration: 0.45 } }}
                 >
-                    {/* Top Top Curtain */}
-                    <motion.div
-                        className="absolute top-0 left-0 w-full h-1/2 bg-[#0f172a] z-10"
-                        initial={{ y: 0 }}
-                        exit={{ y: "-100%", transition: { duration: 1, ease: [0.76, 0, 0.24, 1] } }}
-                    />
-
-                    {/* Bottom Curtain */}
-                    <motion.div
-                        className="absolute bottom-0 left-0 w-full h-1/2 bg-[#0f172a] z-10"
-                        initial={{ y: 0 }}
-                        exit={{ y: "100%", transition: { duration: 1, ease: [0.76, 0, 0.24, 1] } }}
-                    />
-
-                    {/* Content (Logo) */}
-                    <motion.div
-                        className="relative z-20 flex flex-col items-center"
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 1.5, filter: "blur(10px)", transition: { duration: 0.5 } }}
-                        transition={{ duration: 0.8, ease: "easeOut" }}
+                    <Motion.div
+                        className="relative flex flex-col items-center gap-4 px-6"
+                        initial={{ opacity: 0, scale: 0.9, y: 12 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 1.05 }}
+                        transition={{ duration: 0.45, ease: 'easeOut' }}
                     >
-                        <h1 className="text-8xl md:text-[10rem] font-black text-gradient-brand tracking-tighter leading-none">
-                            PA<span className="text-accent">.</span>
+                        <BrandLogoMark size="w-16 h-16" />
+                        <h1 className="font-marker text-4xl sm:text-5xl text-[#171717] tracking-wide">
+                            PARIKH <span className="text-[#743BFF]">AGENCY</span>
                         </h1>
-                        <motion.div
-                            className="mt-6 h-1 w-24 bg-gradient-to-r from-[#7c3aed] via-[#0066ff] to-[#00ff87] rounded-full"
-                            initial={{ width: 0 }}
-                            animate={{ width: 96 }}
-                            transition={{ delay: 0.5, duration: 0.8 }}
-                        />
-                        <motion.p
-                            className="mt-6 text-gray-200 text-lg md:text-xl tracking-[0.4em] uppercase font-bold"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.8, duration: 0.5 }}
-                        >
-                            MILIN PARIKH
-                        </motion.p>
-                        <motion.p
-                            className="mt-3 text-gray-400 text-xs md:text-sm tracking-[0.35em] uppercase font-medium"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 1.1, duration: 0.5 }}
-                        >
-                            Premium Customisation
-                        </motion.p>
-                    </motion.div>
-                </motion.div>
+                        <div className="h-1.5 w-32 rounded-full bg-[#D7FF45] overflow-hidden">
+                            <Motion.div
+                                className="h-full bg-[#743BFF] rounded-full"
+                                initial={{ width: 0 }}
+                                animate={{ width: '100%' }}
+                                transition={{ duration: 0.9, ease: 'easeInOut' }}
+                            />
+                        </div>
+                        <p className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.28em] text-[#171717]/60">
+                            Your Ideas. Our Creativity.
+                        </p>
+                    </Motion.div>
+                </Motion.div>
             )}
         </AnimatePresence>
     );

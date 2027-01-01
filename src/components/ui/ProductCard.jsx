@@ -1,74 +1,125 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { ShoppingCart, Eye } from 'lucide-react';
-import { useCart } from '../../context/CartContext';
+import React, { useState } from 'react';
+import { motion as Motion } from 'framer-motion';
+import { ShoppingCart, Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useCart } from '../../context/CartContext';
+
+const getWishlist = () => {
+    try {
+        const raw = localStorage.getItem('parikh-wishlist');
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+};
 
 const ProductCard = ({ product }) => {
     const { addToCart } = useCart();
+    const [liked, setLiked] = useState(() => getWishlist().includes(String(product.id)));
+
+    const toggleWishlist = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const current = getWishlist().map(String);
+        const id = String(product.id);
+        const next = current.includes(id)
+            ? current.filter((item) => item !== id)
+            : [...current, id];
+        setLiked(!liked);
+        try {
+            localStorage.setItem('parikh-wishlist', JSON.stringify(next));
+        } catch {
+            // ignore storage limits (e.g. iOS Safari Private Browsing)
+        }
+    };
+
+    const hasDiscount = product.mrp && product.mrp > product.price;
+    const discountPercent = hasDiscount
+        ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
+        : 0;
 
     return (
-        <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="bg-[#131125] rounded-xl overflow-hidden border-2 border-gray-900 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,102,255,0.3)] transition-all duration-300 group flex flex-col justify-between h-full"
+        <Motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.35 }}
+            className="group bg-white rounded-3xl border border-[#171717]/10 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-full"
         >
-            <Link to={`/products/${product.id}`} className="block flex-1">
-                <div className="relative h-64 overflow-hidden bg-gray-900/50">
+            <Link to={`/products/${product.id}`} className="block relative flex-shrink-0">
+                <div className="relative aspect-square overflow-hidden bg-[#EFECE4]">
                     <img
-                        src={product.image || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80'}
+                        src={product.image || `${import.meta.env.BASE_URL}products/doms-trio-ball-pen.webp`}
                         alt={product.name}
-                        className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    
-                    {/* Badge Container */}
-                    <div className="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-none">
+
+                    {/* Badges */}
+                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                        {hasDiscount && (
+                            <span className="px-2.5 py-1 rounded-full bg-[#FF7545] text-white text-[11px] font-bold shadow-sm">
+                                -{discountPercent}%
+                            </span>
+                        )}
                         {product.isNew && (
-                            <span className="bg-[#00ff87] text-gray-950 text-xs font-black px-3 py-1 rounded-md border border-gray-950 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                            <span className="px-2.5 py-1 rounded-full bg-[#D7FF45] text-[#171717] text-[11px] font-bold border border-[#171717]/15">
                                 NEW
                             </span>
                         )}
                     </div>
-                </div>
 
-                <div className="p-6 pb-4">
-                    <p className="text-xs text-blue-400 font-bold uppercase tracking-wider mb-2">{product.category}</p>
-                    <h3 className="text-lg font-black text-white mb-2 line-clamp-1 group-hover:text-primary-light transition-colors">{product.name}</h3>
-                    <div className="flex items-center gap-2">
-                        <span className="text-xl font-black text-[#00a896]">
-                            ₹{product.price.toLocaleString('en-IN')}
-                        </span>
-                        {product.mrp && product.mrp > product.price && (
-                            <span className="text-xs text-gray-500 line-through">
-                                ₹{product.mrp.toLocaleString('en-IN')}
-                            </span>
-                        )}
-                    </div>
+                    {/* Wishlist button */}
+                    <button
+                        type="button"
+                        onClick={toggleWishlist}
+                        aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'}
+                        className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-sm border transition-all cursor-pointer ${
+                            liked
+                                ? 'bg-[#FF7545] text-white border-[#FF7545]'
+                                : 'bg-white/90 text-[#171717] border-[#171717]/10 hover:border-[#743BFF] hover:text-[#743BFF]'
+                        }`}
+                    >
+                        <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
+                    </button>
                 </div>
             </Link>
 
-            <div className="p-6 pt-0 flex gap-3">
+            <div className="p-4 flex flex-col flex-grow">
+                <Link to={`/products/${product.id}`} className="block mb-3 flex-grow">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#743BFF] mb-1">
+                        {product.category}
+                    </p>
+                    <h3 className="font-display font-bold text-base text-[#171717] line-clamp-1 group-hover:text-[#743BFF] transition-colors">
+                        {product.name}
+                    </h3>
+                    <div className="flex items-baseline gap-2 mt-1.5">
+                        <span className="font-display font-bold text-lg text-[#171717]">
+                            ₹{Number(product.price).toLocaleString('en-IN')}
+                        </span>
+                        {hasDiscount && (
+                            <span className="text-xs text-[#171717]/45 line-through">
+                                ₹{Number(product.mrp).toLocaleString('en-IN')}
+                            </span>
+                        )}
+                    </div>
+                </Link>
+
                 <button
+                    type="button"
                     onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
                         addToCart(product);
                     }}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-white hover:bg-[#7c3aed] text-gray-900 hover:text-white rounded-xl font-black text-sm transition-all border border-gray-200 cursor-pointer shadow-md"
+                    className="w-full py-2.5 px-4 rounded-full bg-[#743BFF] hover:bg-[#5B24DB] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer shadow-md shadow-[#743BFF]/20"
                 >
                     <ShoppingCart className="w-4 h-4 shrink-0" />
                     <span>Add to Cart</span>
                 </button>
-                <Link
-                    to={`/products/${product.id}`}
-                    className="flex items-center justify-center gap-2 py-3 px-4 bg-gray-800 hover:bg-[#00ff87] text-white hover:text-gray-950 rounded-xl font-black text-sm transition-all border border-gray-750 cursor-pointer shadow-md"
-                >
-                    <Eye className="w-4 h-4 shrink-0" />
-                    <span>Details</span>
-                </Link>
             </div>
-        </motion.div>
+        </Motion.div>
     );
 };
 

@@ -3,61 +3,88 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-primary: #7c3aed; /* Cyber Purple */
-  --color-primary-dark: #5b21b6;
-  --color-primary-light: #0066ff; /* Electric Blue */
+  --color-cream: #FAF8F2;
+  --color-cream-dark: #EFECE4;
+  --color-primary: #743BFF;
+  --color-primary-dark: #5B24DB;
+  --color-primary-light: #9366FF;
+  --color-lime: #D7FF45;
+  --color-lime-dark: #C2EB2B;
+  --color-accent: #FF7545;
+  --color-accent-hover: #E85E30;
+  --color-ink: #171717;
+  --color-ink-soft: #2A2A2A;
+  --color-dark-bg: #171717;
+  --color-dark-card: #222222;
 
-  --color-accent: #00a896; /* Dark Cyan */
-  --color-accent-hover: #008272;
-
-  --color-dark-bg: #080710; /* Cyber Black */
-  --color-dark-card: #131125; /* Dark violet card */
-
-  --font-sans: 'Inter', 'sans-serif';
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-marker: 'Permanent Marker', 'Space Grotesk', cursive;
 }
 
 @utility text-gradient {
-  @apply bg-clip-text text-transparent bg-linear-to-r from-primary-light to-primary;
-}
-
-@utility text-gradient-gold {
-  @apply bg-clip-text text-transparent bg-linear-to-r from-accent to-[#00ff87];
+  @apply bg-clip-text text-transparent bg-linear-to-r from-[#743BFF] to-[#9366FF];
 }
 
 @utility text-gradient-brand {
-  @apply bg-clip-text text-transparent bg-linear-to-r from-[#7c3aed] via-[#0066ff] via-[#00a896] to-[#00ff87];
+  @apply bg-clip-text text-transparent bg-linear-to-r from-[#743BFF] via-[#9366FF] to-[#FF7545];
 }
 
-@utility text-gradient-neon {
-  @apply bg-clip-text text-transparent bg-linear-to-r from-[#7c3aed] via-[#0066ff] to-[#00ff87];
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility font-marker {
+  font-family: var(--font-marker);
 }
 
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #171717;
+  background-color: #FAF8F2;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #FAF8F2;
 }
 
 html,
 body {
   -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 dark:bg-[#080710] dark:text-white antialiased;
+  background-color: #FAF8F2;
+  color: #171717;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image:
+    radial-gradient(rgba(23, 23, 23, 0.035) 1px, transparent 1px),
+    radial-gradient(rgba(116, 59, 255, 0.025) 1px, transparent 1px);
+  background-size: 26px 26px;
+  background-position: 0 0, 13px 13px;
 }
 
-.cyber-grid-animate {
-  animation: grid-drift 40s linear infinite;
+/* Custom studio card shadows */
+.studio-shadow {
+  box-shadow: 0 12px 32px rgba(23, 23, 23, 0.08);
 }
 
-@keyframes grid-drift {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 4rem 4rem;
-  }
+.studio-shadow-lg {
+  box-shadow: 0 20px 50px rgba(23, 23, 23, 0.14);
+}
+
+/* Hide scrollbars cleanly for horizontal category rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* iOS Safari backdrop-filter compatibility */
@@ -136,7 +163,7 @@ body {
   }
 }
 
-/* iOS Safari: Strip native text input appearance overrides (inner shadows/gradients) */
+/* iOS Safari: Strip native text input appearance overrides */
 /* Note: Keep native appearance on <select> so iOS Safari retains dropdown indicator */
 input:not([type]),
 input[type="text"],
@@ -149,4 +176,4 @@ input[type="url"],
 textarea {
   -webkit-appearance: none;
   appearance: none;
-}
+}

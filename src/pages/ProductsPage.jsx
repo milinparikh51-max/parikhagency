@@ -1,77 +1,142 @@
-import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import React, { useState, useMemo } from 'react';
+import { useLocation, useSearchParams, Link } from 'react-router-dom';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
+import { Search, Sparkles, X } from 'lucide-react';
 import ProductCard from '../components/ui/ProductCard';
 import { useStore } from '../context/StoreContext';
-import { Filter } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+
+const CATEGORIES = ['All', 'Pens', 'Mugs', 'Apparel', 'Stationery', 'Accessories'];
 
 const ProductsPage = () => {
     const { products, loadingProducts } = useStore();
     const location = useLocation();
-    const [activeCategory, setActiveCategory] = useState(location.state?.category || "All");
-    const categories = ["All", "Pens", "Mugs", "Apparel", "Stationery", "Accessories"];
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [activeCategory, setActiveCategory] = useState(location.state?.category || 'All');
 
-    const filteredProducts = activeCategory === "All"
-        ? products
-        : products.filter(p => p.category === activeCategory);
+    const query = searchParams.get('q') || '';
+
+    const filteredProducts = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        return products.filter((p) => {
+            const matchesCat = activeCategory === 'All' || p.category === activeCategory;
+            const matchesQuery =
+                !q ||
+                p.name?.toLowerCase().includes(q) ||
+                p.category?.toLowerCase().includes(q) ||
+                p.description?.toLowerCase().includes(q);
+            return matchesCat && matchesQuery;
+        });
+    }, [products, activeCategory, query]);
 
     return (
-        <div className="max-w-7xl mx-auto px-4 py-12">
-            <div className="flex flex-col md:flex-row justify-between items-end mb-12">
-                <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                >
-                    <h1 className="text-4xl font-black uppercase text-white mb-4">Explore Our Collection</h1>
-                    <p className="text-gray-400 font-medium">Discover premium customized items designed for you.</p>
-                </motion.div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+            {/* Header */}
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+                <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+                    <span className="inline-block font-display text-xs font-bold uppercase tracking-[0.2em] text-[#743BFF] bg-[#743BFF]/10 px-3 py-1 rounded-full mb-3">
+                        Creative Collection
+                    </span>
+                    <h1 className="font-marker text-4xl sm:text-5xl text-[#171717] -rotate-1 origin-left">
+                        Explore Our <span className="text-[#743BFF]">Shop</span>
+                    </h1>
+                    <p className="text-[#171717]/70 font-medium mt-2 max-w-lg">
+                        Creative stationery, personalised gifts, premium printing &amp; custom-made essentials.
+                    </p>
+                </Motion.div>
 
                 {/* Filter Tabs */}
-                <div className="flex gap-3 overflow-x-auto pb-2 mt-6 md:mt-0">
-                    {categories.map(cat => (
-                        <motion.button
+                <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    {CATEGORIES.map((cat) => (
+                        <button
                             key={cat}
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
+                            type="button"
                             onClick={() => setActiveCategory(cat)}
-                            className={`px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all border-2 border-gray-900 ${activeCategory === cat
-                                ? 'bg-gradient-to-r from-[#7c3aed] to-[#00ff87] text-gray-950 shadow-md shadow-blue-500/20'
-                                : 'bg-[#131125] text-gray-300 hover:bg-gray-800'
-                                }`}
+                            className={`px-4 py-2 rounded-full text-sm font-display font-bold whitespace-nowrap transition-all cursor-pointer border ${
+                                activeCategory === cat
+                                    ? 'bg-[#743BFF] text-white border-[#743BFF] shadow-md shadow-[#743BFF]/25'
+                                    : 'bg-white text-[#171717] border-[#171717]/15 hover:border-[#743BFF] hover:text-[#743BFF]'
+                            }`}
                         >
                             {cat}
-                        </motion.button>
+                        </button>
                     ))}
                 </div>
             </div>
 
-            <motion.div
-                layout
-                className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8"
-            >
-                <AnimatePresence mode='popLayout'>
-                    {filteredProducts.map(product => (
-                        <motion.div
-                            key={product.id}
-                            layout
-                            initial={{ opacity: 0, scale: 0.8 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.8 }}
-                            transition={{ duration: 0.3 }}
+            {/* Active Search Indicator */}
+            {query && (
+                <div className="flex items-center gap-2 mb-6">
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D7FF45] text-[#171717] text-xs font-bold border border-[#171717]/15">
+                        <Search className="w-3.5 h-3.5" />
+                        Showing results for &ldquo;{query}&rdquo;
+                        <button
+                            type="button"
+                            onClick={() => setSearchParams({})}
+                            aria-label="Clear search"
+                            className="ml-1 hover:text-[#743BFF] cursor-pointer"
                         >
-                            <ProductCard product={product} />
-                        </motion.div>
-                    ))}
-                </AnimatePresence>
-            </motion.div>
-
-            {loadingProducts && filteredProducts.length === 0 ? (
-                <div className="text-center py-20 text-gray-400">
-                    Loading products...
+                            <X className="w-3.5 h-3.5" />
+                        </button>
+                    </span>
                 </div>
-            ) : filteredProducts.length === 0 && (
-                <div className="text-center py-20 text-gray-500">
-                    No products found in this category.
+            )}
+
+            {/* Grid */}
+            {loadingProducts && filteredProducts.length === 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {[1, 2, 3, 4].map((n) => (
+                        <div key={n} className="rounded-3xl bg-[#EFECE4] animate-pulse aspect-[3/4]" />
+                    ))}
+                </div>
+            ) : filteredProducts.length > 0 ? (
+                <Motion.div
+                    layout
+                    className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+                >
+                    <AnimatePresence mode="popLayout">
+                        {filteredProducts.map((product) => (
+                            <Motion.div
+                                key={product.id}
+                                layout
+                                initial={{ opacity: 0, scale: 0.92 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.92 }}
+                                transition={{ duration: 0.25 }}
+                            >
+                                <ProductCard product={product} />
+                            </Motion.div>
+                        ))}
+                    </AnimatePresence>
+                </Motion.div>
+            ) : (
+                <div className="rounded-3xl bg-white border border-[#171717]/10 p-12 text-center max-w-lg mx-auto shadow-sm">
+                    <div className="w-14 h-14 rounded-2xl bg-[#D7FF45] mx-auto flex items-center justify-center mb-4">
+                        <Sparkles className="w-7 h-7 text-[#171717]" />
+                    </div>
+                    <h2 className="font-display text-xl font-bold text-[#171717]">
+                        No products found in this category
+                    </h2>
+                    <p className="text-sm text-[#171717]/65 mt-2 mb-6">
+                        Try another category or create something custom with us!
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-3">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setActiveCategory('All');
+                                setSearchParams({});
+                            }}
+                            className="px-5 py-2.5 rounded-full bg-[#171717] text-white text-sm font-bold cursor-pointer"
+                        >
+                            Show All Products
+                        </button>
+                        <Link
+                            to="/customise"
+                            className="px-5 py-2.5 rounded-full bg-[#743BFF] text-white text-sm font-bold"
+                        >
+                            Start Customising
+                        </Link>
+                    </div>
                 </div>
             )}
         </div>

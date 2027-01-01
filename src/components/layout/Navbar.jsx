@@ -1,261 +1,363 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ShoppingCart, Menu, X, User, Search, Package, MessageCircle, LogOut, LayoutDashboard } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
-import { Link } from 'react-router-dom';
-import { ShoppingCart, Menu, X, User, Search, Package } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { BrandLogoMark } from '../ui/Doodles';
+
+const WHATSAPP_URL = 'https://wa.me/916357533557';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-    const [hoveredPath, setHoveredPath] = useState(null);
+    const [searchQuery, setSearchQuery] = useState('');
     const { cartCount, setIsCartOpen } = useCart();
     const { user, logout } = useAuth();
     const { trackClick } = useStore();
+    const location = useLocation();
+    const navigate = useNavigate();
+    const menuRef = useRef(null);
 
     const navLinks = [
         { name: 'Home', path: '/' },
-        { name: 'Products', path: '/products' },
-        { name: 'Customise', path: '/customise' }
+        { name: 'Shop', path: '/products' },
+        { name: 'Categories', path: '/#categories' },
+        { name: 'Customisation', path: '/customise' },
+        { name: 'About', path: '/about' },
+        { name: 'Contact', path: '/#contact' },
     ];
 
-    return (
-        <div
-            className="fixed top-5 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8"
-            style={{ top: 'max(1.25rem, env(safe-area-inset-top))' }}
-        >
-            <nav className="max-w-7xl mx-auto bg-[#090815]/85 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition-all duration-300">
-                <div className="px-6 sm:px-8">
-                    <div className="flex justify-between items-center h-16 md:h-18">
-                        {/* Logo */}
-                        <Link to="/" onClick={() => trackClick('Navbar: Logo')} className="flex items-center gap-2.5 group">
-                            <div className="relative w-8 h-8 rounded-lg bg-gradient-to-tr from-[#7c3aed] via-[#0066ff] to-[#00ff87] flex items-center justify-center shadow-md shadow-[#0066ff]/20 group-hover:shadow-[#00ff87]/30 transition-all duration-300">
-                                <span className="text-white font-black text-lg tracking-tighter">P</span>
-                                <div className="absolute inset-0 rounded-lg border border-white/10 group-hover:border-white/30 transition-colors" />
-                            </div>
-                            <span className="text-xl md:text-2xl font-black tracking-widest bg-gradient-to-r from-[#7c3aed] via-[#0066ff] via-[#00a896] to-[#00ff87] bg-clip-text text-transparent group-hover:brightness-110 transition-all duration-300">
-                                PARIKH AGENCY
-                            </span>
-                        </Link>
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (menuRef.current && !menuRef.current.contains(e.target)) {
+                setIsUserMenuOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
-                        {/* Desktop Nav Links */}
-                        <div 
-                            className="hidden md:flex items-center space-x-1 relative"
-                            onMouseLeave={() => setHoveredPath(null)}
-                        >
-                            {navLinks.map((link) => (
-                                <Link
-                                    key={link.path}
-                                    to={link.path}
-                                    onMouseEnter={() => setHoveredPath(link.path)}
-                                    onClick={() => trackClick(`Navbar: ${link.name}`)}
-                                    className="relative px-4.5 py-2 text-xs md:text-sm font-bold tracking-wider text-gray-300 hover:text-[#0066ff] uppercase transition-colors duration-300 z-10"
+    const isActive = (path) => {
+        if (path === '/') return location.pathname === '/';
+        if (path.startsWith('/#')) return false;
+        return location.pathname.startsWith(path);
+    };
+
+    const handleNavClick = (path, name) => {
+        setIsOpen(false);
+        trackClick(`Navbar: ${name}`);
+        if (path.startsWith('/#')) {
+            const targetId = path.replace('/#', '');
+            if (location.pathname !== '/') {
+                navigate('/');
+                setTimeout(() => {
+                    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+                }, 150);
+            } else {
+                document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    };
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+        const q = searchQuery.trim();
+        setIsOpen(false);
+        navigate(q ? `/products?q=${encodeURIComponent(q)}` : '/products');
+    };
+
+    return (
+        <header
+            className="sticky top-0 z-50 bg-[#FAF8F2]/92 backdrop-blur-xl border-b border-[#171717]/10"
+            style={{ paddingTop: 'env(safe-area-inset-top)' }}
+        >
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex items-center justify-between h-16 md:h-20 gap-3">
+                    {/* Logo */}
+                    <Link
+                        to="/"
+                        onClick={() => trackClick('Navbar: Logo')}
+                        className="flex items-center gap-2.5 shrink-0 group"
+                    >
+                        <BrandLogoMark size="w-9 h-9 md:w-10 md:h-10" />
+                        <div className="leading-none">
+                            <span className="block font-display text-base md:text-lg font-bold tracking-tight text-[#171717] group-hover:text-[#743BFF] transition-colors">
+                                PARIKH
+                            </span>
+                            <span className="block font-display text-xs md:text-sm font-bold tracking-[0.14em] text-[#171717]">
+                                AGENCY
+                            </span>
+                        </div>
+                    </Link>
+
+                    {/* Desktop Navigation */}
+                    <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+                        {navLinks.map((link) =>
+                            link.path.startsWith('/#') ? (
+                                <button
+                                    key={link.name}
+                                    type="button"
+                                    onClick={() => handleNavClick(link.path, link.name)}
+                                    className="px-3.5 py-2 rounded-full text-sm font-semibold text-[#171717]/80 hover:text-[#743BFF] hover:bg-[#171717]/5 transition-all cursor-pointer whitespace-nowrap"
                                 >
                                     {link.name}
-                                    {hoveredPath === link.path && (
-                                        <motion.div
-                                            layoutId="nav-hover-pill"
-                                            className="absolute inset-0 bg-white/5 rounded-xl border border-[#0066ff]/25 -z-10 shadow-[0_0_10px_rgba(0,102,255,0.05)]"
-                                            transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                                        />
-                                    )}
-                                </Link>
-                            ))}
-                        </div>
-
-                        {/* Controls */}
-                        <div className="hidden md:flex items-center space-x-4">
-                            <button className="p-2.5 rounded-xl border border-white/5 bg-white/5 hover:bg-white/10 hover:border-[#0066ff]/30 text-gray-300 hover:text-[#0066ff] transition-all duration-300">
-                                <Search className="w-4 h-4" />
-                            </button>
-
-                            {user ? (
-                                <div className="relative">
-                                    <button
-                                        onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                                        className="flex items-center gap-2 p-1 pr-3 rounded-xl border border-white/5 bg-white/5 hover:bg-white/10 hover:border-[#0066ff]/30 text-gray-300 hover:text-white transition-all duration-300 focus:outline-none"
-                                    >
-                                        <div className="w-6.5 h-6.5 rounded-lg bg-gradient-to-tr from-[#7c3aed] to-[#0066ff] flex items-center justify-center text-white font-black text-xs">
-                                            {user.name.charAt(0).toUpperCase()}
-                                        </div>
-                                        <span className="text-xs font-bold">{user.name}</span>
-                                    </button>
-                                    
-                                    {isUserMenuOpen && (
-                                        <div className="absolute right-0 mt-3 w-52 bg-[#090815]/95 backdrop-blur-2xl rounded-xl shadow-2xl py-2 border border-white/10 z-50">
-                                            <div className="px-4 py-2 border-b border-white/5 mb-1">
-                                                <p className="text-sm font-bold text-white truncate">{user.name}</p>
-                                                <p className="text-xs text-gray-400 truncate">{user.email}</p>
-                                            </div>
-                                            {user.role === 'admin' && (
-                                                <Link
-                                                    to="/admin"
-                                                    className="block w-full text-left px-4 py-2 text-sm text-[#0066ff] hover:bg-white/5 transition-colors font-bold"
-                                                    onClick={() => setIsUserMenuOpen(false)}
-                                                >
-                                                    Admin Dashboard
-                                                </Link>
-                                            )}
-                                            <Link
-                                                to="/my-orders"
-                                                className="block w-full text-left px-4 py-2 text-sm text-gray-300 hover:text-[#0066ff] hover:bg-white/5 transition-colors flex items-center gap-2"
-                                                onClick={() => {
-                                                    setIsUserMenuOpen(false);
-                                                    trackClick('Navbar: My Orders');
-                                                }}
-                                            >
-                                                <Package className="w-4 h-4 text-gray-400" />
-                                                My Orders
-                                            </Link>
-                                            <button
-                                                onClick={() => {
-                                                    setIsUserMenuOpen(false);
-                                                    logout();
-                                                }}
-                                                className="block w-full text-left px-4 py-2 text-sm text-red-400 hover:text-red-300 hover:bg-white/5 transition-colors"
-                                            >
-                                                Logout
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
+                                </button>
                             ) : (
-                                <Link to="/login" className="bg-gradient-to-r from-[#7c3aed] to-[#0066ff] text-white px-5.5 py-2.5 rounded-xl hover:brightness-110 transition-all font-black text-xs uppercase tracking-wider shadow-lg shadow-blue-500/10">
-                                    Login
+                                <Link
+                                    key={link.name}
+                                    to={link.path}
+                                    onClick={() => trackClick(`Navbar: ${link.name}`)}
+                                    className={`px-4 py-2 rounded-full text-sm font-semibold transition-all whitespace-nowrap ${
+                                        isActive(link.path)
+                                            ? 'bg-[#743BFF] text-white shadow-md shadow-[#743BFF]/25'
+                                            : 'text-[#171717]/80 hover:text-[#743BFF] hover:bg-[#171717]/5'
+                                    }`}
+                                >
+                                    {link.name}
                                 </Link>
+                            )
+                        )}
+                    </nav>
+
+                    {/* Desktop Right Controls */}
+                    <div className="hidden md:flex items-center gap-2.5 shrink-0">
+                        <form onSubmit={handleSearch} className="relative">
+                            <Search className="w-4 h-4 text-[#171717]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                                type="search"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search products.."
+                                className="w-44 xl:w-52 pl-9 pr-3.5 py-2 rounded-full bg-[#EFECE4] border border-[#171717]/10 text-sm text-[#171717] placeholder-[#171717]/45 focus:outline-none focus:border-[#743BFF] focus:bg-white transition-all"
+                            />
+                        </form>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setIsCartOpen(true);
+                                trackClick('Navbar: Cart');
+                            }}
+                            aria-label="Open shopping cart"
+                            className="relative p-2.5 rounded-full bg-white border border-[#171717]/10 text-[#171717] hover:border-[#743BFF] hover:text-[#743BFF] transition-all cursor-pointer"
+                        >
+                            <ShoppingCart className="w-4 h-4" />
+                            {cartCount > 0 && (
+                                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#171717] text-[#D7FF45] text-[10px] font-bold flex items-center justify-center">
+                                    {cartCount}
+                                </span>
                             )}
+                        </button>
 
-                            <button 
-                                onClick={() => {
-                                    setIsCartOpen(true);
-                                    trackClick('Navbar: Cart');
-                                }} 
-                                className="relative p-2.5 rounded-xl border border-white/5 bg-white/5 hover:bg-white/10 hover:border-[#0066ff]/30 text-gray-300 hover:text-[#0066ff] transition-all duration-300"
-                            >
-                                <ShoppingCart className="w-4 h-4" />
-                                {cartCount > 0 && (
-                                    <span className="absolute -top-1.5 -right-1.5 bg-gradient-to-r from-red-500 to-pink-500 text-white text-[10px] font-black rounded-full w-4.5 h-4.5 flex items-center justify-center border border-[#080710] shadow-md shadow-red-500/30">
-                                        {cartCount}
+                        {user ? (
+                            <div className="relative" ref={menuRef}>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                                    aria-label="Account menu"
+                                    className="flex items-center gap-1.5 p-1 pr-2.5 rounded-full bg-white border border-[#171717]/10 hover:border-[#743BFF] transition-all cursor-pointer"
+                                >
+                                    <div className="w-7 h-7 rounded-full bg-[#743BFF] text-white flex items-center justify-center text-xs font-bold">
+                                        {user.name?.charAt(0).toUpperCase() || 'U'}
+                                    </div>
+                                    <span className="text-xs font-bold text-[#171717] max-w-[72px] truncate hidden xl:block">
+                                        {user.name}
                                     </span>
+                                </button>
+                                {isUserMenuOpen && (
+                                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl border border-[#171717]/10 studio-shadow py-2 z-50">
+                                        <div className="px-4 py-2.5 border-b border-[#171717]/8">
+                                            <p className="text-sm font-bold text-[#171717] truncate">{user.name}</p>
+                                            <p className="text-xs text-[#171717]/55 truncate">{user.email}</p>
+                                        </div>
+                                        {user.role === 'admin' && (
+                                            <Link
+                                                to="/admin"
+                                                onClick={() => setIsUserMenuOpen(false)}
+                                                className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[#743BFF] hover:bg-[#FAF8F2] transition-colors"
+                                            >
+                                                <LayoutDashboard className="w-4 h-4" /> Admin Dashboard
+                                            </Link>
+                                        )}
+                                        <Link
+                                            to="/my-orders"
+                                            onClick={() => setIsUserMenuOpen(false)}
+                                            className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-[#171717] hover:bg-[#FAF8F2] transition-colors"
+                                        >
+                                            <Package className="w-4 h-4 text-[#171717]/60" /> My Orders
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setIsUserMenuOpen(false);
+                                                logout();
+                                            }}
+                                            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                        >
+                                            <LogOut className="w-4 h-4" /> Logout
+                                        </button>
+                                    </div>
                                 )}
-                            </button>
-                        </div>
+                            </div>
+                        ) : (
+                            <Link
+                                to="/login"
+                                aria-label="Login or register"
+                                className="p-2.5 rounded-full bg-white border border-[#171717]/10 text-[#171717] hover:border-[#743BFF] hover:text-[#743BFF] transition-all"
+                            >
+                                <User className="w-4 h-4" />
+                            </Link>
+                        )}
 
-                        {/* Mobile controls */}
-                        <div className="md:hidden flex items-center space-x-3">
-                            <button 
-                                onClick={() => {
-                                    setIsCartOpen(true);
-                                    trackClick('Navbar: Cart');
-                                }} 
-                                className="relative p-2 rounded-xl border border-white/5 bg-white/5 text-gray-300"
-                            >
-                                <ShoppingCart className="w-4 h-4" />
-                                {cartCount > 0 && (
-                                    <span className="absolute -top-1.5 -right-1.5 bg-gradient-to-r from-red-500 to-pink-500 text-white text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center border border-[#080710]">
-                                        {cartCount}
-                                    </span>
-                                )}
-                            </button>
-                            <button
-                                onClick={() => setIsOpen(!isOpen)}
-                                className="p-2 text-gray-300 hover:text-[#0066ff] focus:outline-none"
-                            >
-                                {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-                            </button>
-                        </div>
+                        <a
+                            href={WHATSAPP_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => trackClick('Navbar: WhatsApp')}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#D7FF45] hover:bg-[#C2EB2B] text-[#171717] text-sm font-bold border border-[#171717]/15 shadow-sm transition-all whitespace-nowrap"
+                        >
+                            <MessageCircle className="w-4 h-4 fill-current" />
+                            <span>WhatsApp</span>
+                        </a>
+                    </div>
+
+                    {/* Mobile Controls */}
+                    <div className="flex md:hidden items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setIsCartOpen(true);
+                                trackClick('Navbar: Cart');
+                            }}
+                            aria-label="Open cart"
+                            className="relative p-2.5 rounded-full bg-white border border-[#171717]/10 text-[#171717]"
+                        >
+                            <ShoppingCart className="w-4 h-4" />
+                            {cartCount > 0 && (
+                                <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#743BFF] text-white text-[10px] font-bold flex items-center justify-center">
+                                    {cartCount}
+                                </span>
+                            )}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setIsOpen(!isOpen)}
+                            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+                            className="p-2.5 rounded-full bg-[#171717] text-white"
+                        >
+                            {isOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                        </button>
                     </div>
                 </div>
+            </div>
 
-                {/* Mobile Menu */}
-                {isOpen && (
-                    <div className="md:hidden bg-[#090815]/95 backdrop-blur-2xl border-t border-white/10 rounded-b-2xl max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain">
-                        <div className="px-6 py-5 space-y-4">
-                            <div className="space-y-1">
-                                {navLinks.map((link) => (
+            {/* Mobile Dropdown Menu */}
+            {isOpen && (
+                <div className="lg:hidden bg-[#FAF8F2] border-t border-[#171717]/10 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain shadow-xl">
+                    <div className="px-4 py-5 space-y-4">
+                        <form onSubmit={handleSearch} className="relative">
+                            <Search className="w-4 h-4 text-[#171717]/45 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                                type="search"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search products.."
+                                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-[#171717]/15 text-base text-[#171717] placeholder-[#171717]/45 focus:outline-none focus:border-[#743BFF]"
+                            />
+                        </form>
+
+                        <nav className="grid grid-cols-2 gap-2" aria-label="Mobile navigation">
+                            {navLinks.map((link) =>
+                                link.path.startsWith('/#') ? (
+                                    <button
+                                        key={link.name}
+                                        type="button"
+                                        onClick={() => handleNavClick(link.path, link.name)}
+                                        className="px-4 py-3 rounded-2xl bg-white border border-[#171717]/10 text-left text-sm font-bold text-[#171717] hover:border-[#743BFF]"
+                                    >
+                                        {link.name}
+                                    </button>
+                                ) : (
                                     <Link
-                                        key={link.path}
+                                        key={link.name}
                                         to={link.path}
-                                        onClick={() => {
-                                            setIsOpen(false);
-                                            trackClick(`Navbar: ${link.name}`);
-                                        }}
-                                        className="block px-3 py-2 text-sm font-bold tracking-wider text-gray-300 hover:text-[#0066ff] hover:bg-white/5 rounded-lg uppercase"
+                                        onClick={() => setIsOpen(false)}
+                                        className={`px-4 py-3 rounded-2xl text-sm font-bold border ${
+                                            isActive(link.path)
+                                                ? 'bg-[#743BFF] text-white border-[#743BFF]'
+                                                : 'bg-white text-[#171717] border-[#171717]/10'
+                                        }`}
                                     >
                                         {link.name}
                                     </Link>
-                                ))}
-                            </div>
+                                )
+                            )}
+                        </nav>
 
-                            <div className="relative px-3">
-                                <input
-                                    type="text"
-                                    placeholder="Search products..."
-                                    className="w-full px-4 py-2.5 pl-9 text-xs border border-white/10 rounded-xl bg-white/5 text-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#0066ff]"
-                                />
-                                <Search className="w-3.5 h-3.5 text-gray-400 absolute left-6 top-1/2 -translate-y-1/2" />
-                            </div>
-
-                            <div className="border-t border-white/10 pt-4 px-3">
-                                {user ? (
-                                    <div className="space-y-3">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-7 h-7 bg-gradient-to-tr from-[#7c3aed] to-[#0066ff] rounded-lg flex items-center justify-center text-white font-black text-xs">
-                                                {user.name.charAt(0).toUpperCase()}
-                                            </div>
-                                            <div>
-                                                <p className="text-xs font-bold text-white">{user.name}</p>
-                                                <p className="text-[10px] text-gray-400">{user.email}</p>
-                                            </div>
+                        <div className="pt-3 border-t border-[#171717]/10 flex flex-col gap-2.5">
+                            {user ? (
+                                <div className="flex flex-col gap-2">
+                                    <div className="flex items-center justify-between px-3 py-2 bg-white rounded-2xl border border-[#171717]/10">
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-bold text-[#171717] truncate">{user.name}</p>
+                                            <p className="text-xs text-[#171717]/55 truncate">{user.email}</p>
                                         </div>
-                                        <div className="space-y-1 pt-1">
-                                            {user.role === 'admin' && (
-                                                <Link
-                                                    to="/admin"
-                                                    className="block py-1 text-xs font-bold text-[#0066ff]"
-                                                    onClick={() => setIsOpen(false)}
-                                                >
-                                                    Admin Dashboard
-                                                </Link>
-                                            )}
-                                            <Link
-                                                to="/my-orders"
-                                                className="block py-1 text-xs text-gray-300 hover:text-[#0066ff] flex items-center gap-1.5"
-                                                onClick={() => {
-                                                    setIsOpen(false);
-                                                    trackClick('Navbar: My Orders');
-                                                }}
-                                            >
-                                                <Package className="w-3.5 h-3.5 text-gray-400" />
-                                                My Orders
-                                            </Link>
-                                            <button
-                                                onClick={() => {
-                                                    setIsOpen(false);
-                                                    logout();
-                                                }}
-                                                className="block w-full text-left py-1 text-xs text-red-400"
-                                            >
-                                                Logout
-                                            </button>
-                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setIsOpen(false);
+                                                logout();
+                                            }}
+                                            className="text-xs font-bold text-red-600 px-3 py-1.5 rounded-full bg-red-50"
+                                        >
+                                            Logout
+                                        </button>
                                     </div>
-                                ) : (
-                                    <Link
-                                        to="/login"
-                                        onClick={() => setIsOpen(false)}
-                                        className="w-full flex justify-center py-2.5 px-4 bg-gradient-to-r from-[#7c3aed] to-[#0066ff] text-white rounded-xl font-bold text-xs hover:brightness-110 transition-all uppercase tracking-wider"
-                                    >
-                                        Login / Register
-                                    </Link>
-                                )}
-                            </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <Link
+                                            to="/my-orders"
+                                            onClick={() => setIsOpen(false)}
+                                            className="text-center py-2.5 rounded-full bg-white border border-[#171717]/15 text-xs font-bold text-[#171717]"
+                                        >
+                                            My Orders
+                                        </Link>
+                                        {user.role === 'admin' && (
+                                            <Link
+                                                to="/admin"
+                                                onClick={() => setIsOpen(false)}
+                                                className="text-center py-2.5 rounded-full bg-[#743BFF] text-xs font-bold text-white"
+                                            >
+                                                Admin Panel
+                                            </Link>
+                                        )}
+                                    </div>
+                                </div>
+                            ) : (
+                                <Link
+                                    to="/login"
+                                    onClick={() => setIsOpen(false)}
+                                    className="w-full py-3 rounded-full bg-[#171717] text-white text-center text-sm font-bold"
+                                >
+                                    Login / Register
+                                </Link>
+                            )}
+
+                            <a
+                                href={WHATSAPP_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setIsOpen(false)}
+                                className="w-full py-3 rounded-full bg-[#D7FF45] text-[#171717] border border-[#171717]/15 text-center text-sm font-bold inline-flex items-center justify-center gap-2"
+                            >
+                                <MessageCircle className="w-4 h-4 fill-current" />
+                                Chat on WhatsApp
+                            </a>
                         </div>
                     </div>
-                )}
-            </nav>
-        </div>
+                </div>
+            )}
+        </header>
     );
 };
 
