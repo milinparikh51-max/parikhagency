@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 import { useStore } from '../context/StoreContext';
@@ -19,7 +20,7 @@ const COLORS = [
 
 const CustomisePage = () => {
     const { addToCart } = useCart();
-    const { products } = useStore();
+    const { products, loadingProducts } = useStore();
     const fileInputRef = useRef(null);
 
     // Filter out products that cannot be customized
@@ -27,6 +28,12 @@ const CustomisePage = () => {
 
     // Default to first customizable product if available, else null
     const [selectedProduct, setSelectedProduct] = useState(customizableProducts.length > 0 ? customizableProducts[0] : null);
+
+    useEffect(() => {
+        if (!selectedProduct && customizableProducts.length > 0) {
+            setSelectedProduct(customizableProducts[0]);
+        }
+    }, [customizableProducts, selectedProduct]);
     const [customText, setCustomText] = useState("");
     const [customImage, setCustomImage] = useState(null);
     const [selectedFont, setSelectedFont] = useState(FONTS[0].value);
@@ -62,7 +69,24 @@ const CustomisePage = () => {
         fileInputRef.current.click();
     };
 
-    if (!selectedProduct) return <div className="p-20 text-center">Loading products...</div>;
+    if (loadingProducts && !selectedProduct) {
+        return <div className="p-20 text-center text-gray-400">Loading products...</div>;
+    }
+
+    if (!selectedProduct) {
+        return (
+            <div className="p-20 text-center space-y-4">
+                <h2 className="text-2xl font-bold text-white">No customisable products available right now</h2>
+                <p className="text-gray-400">Browse our full collection to see available items.</p>
+                <Link
+                    to="/products"
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-xl font-bold transition-colors"
+                >
+                    Explore Products
+                </Link>
+            </div>
+        );
+    }
 
     const isPen = selectedProduct.category === 'Pens';
     const isApparel = selectedProduct.category === 'Apparel';

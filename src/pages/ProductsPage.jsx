@@ -6,7 +6,7 @@ import { Filter } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const ProductsPage = () => {
-    const { products } = useStore();
+    const { products, loadingProducts } = useStore();
     const location = useLocation();
     const [activeCategory, setActiveCategory] = useState(location.state?.category || "All");
     const categories = ["All", "Pens", "Mugs", "Apparel", "Stationery", "Accessories"];
@@ -35,7 +35,7 @@ const ProductsPage = () => {
                             whileTap={{ scale: 0.95 }}
                             onClick={() => setActiveCategory(cat)}
                             className={`px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all border-2 border-gray-900 ${activeCategory === cat
-                                ? 'bg-gradient-to-r from-[#7c3aed] to-[#00ff87] text-gray-955 shadow-md shadow-blue-500/20'
+                                ? 'bg-gradient-to-r from-[#7c3aed] to-[#00ff87] text-gray-950 shadow-md shadow-blue-500/20'
                                 : 'bg-[#131125] text-gray-300 hover:bg-gray-800'
                                 }`}
                         >
@@ -65,7 +65,11 @@ const ProductsPage = () => {
                 </AnimatePresence>
             </motion.div>
 
-            {filteredProducts.length === 0 && (
+            {loadingProducts && filteredProducts.length === 0 ? (
+                <div className="text-center py-20 text-gray-400">
+                    Loading products...
+                </div>
+            ) : filteredProducts.length === 0 && (
                 <div className="text-center py-20 text-gray-500">
                     No products found in this category.
                 </div>

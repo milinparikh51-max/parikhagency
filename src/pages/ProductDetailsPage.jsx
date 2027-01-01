@@ -8,10 +8,10 @@ import { motion as Motion } from 'framer-motion';
 const ProductDetailsPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { products } = useStore();
+    const { products, loadingProducts } = useStore();
     const { addToCart } = useCart();
-    const product = products.find(p => p.id == id);
-    const loading = false; // Products are loaded synchronously from store currently
+    const product = products.find(p => String(p.id) === String(id));
+    const loading = loadingProducts;
     const [customText, setCustomText] = useState("");
     const [selectedColor] = useState("Standard");
     const [activeImage, setActiveImage] = useState("");
@@ -88,7 +88,7 @@ const ProductDetailsPage = () => {
                 >
                     <div className="bg-gray-50 dark:bg-dark-card rounded-2xl p-8 flex items-center justify-center relative min-h-[400px]">
                         <img
-                            src={activeImage || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80'}
+                            src={activeImage || product.image || productImages[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80'}
                             alt={product.name}
                             className="max-w-full max-h-[400px] object-contain drop-shadow-xl hover:scale-105 transition-transform duration-500"
                         />
@@ -178,7 +178,7 @@ const ProductDetailsPage = () => {
                                         setPincode(val);
                                         setDeliveryStatus(null);
                                     }}
-                                    className="flex-grow px-4 py-2 border rounded-lg dark:bg-dark-bg dark:text-white dark:border-gray-650 dark:border-gray-600 focus:outline-none focus:border-primary text-base md:text-sm font-medium"
+                                    className="flex-grow px-4 py-2 border rounded-lg dark:bg-dark-bg dark:text-white dark:border-gray-600 focus:outline-none focus:border-primary text-base md:text-sm font-medium"
                                 />
                                 <button
                                     onClick={checkDelivery}
@@ -208,7 +208,7 @@ const ProductDetailsPage = () => {
                             )}
                         </div>
 
-                        <div className="text-xs text-gray-500 dark:text-gray-400 font-semibold flex flex-col gap-2 pt-4 border-t border-gray-105 border-gray-100 dark:border-gray-800">
+                        <div className="text-xs text-gray-500 dark:text-gray-400 font-semibold flex flex-col gap-2 pt-4 border-t border-gray-100 dark:border-gray-800">
                             <p className="flex items-center gap-1.5">🚚 Free delivery in Gujarat State.</p>
                             <p className="flex items-center gap-1.5">💸 ₹99 delivery charge for orders outside Gujarat.</p>
                             <p className="flex items-center gap-1.5">✨ 100% Original Products.</p>

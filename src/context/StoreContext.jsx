@@ -40,7 +40,20 @@ const getApiUrl = () => {
 const API_URL = getApiUrl();
 
 
-const INITIAL_PRODUCTS = [];
+const INITIAL_PRODUCTS = [
+    {
+        id: 1781761490565.868,
+        name: 'DOMS trio ball pen',
+        category: 'Pens',
+        price: 69,
+        mrp: 80,
+        customisable: 'can not customised',
+        description: 'The elegant DOMS trio ball pen features a refined design and superior writing performance. Crafted with a premium ink delivery system for clean, consistent lines. Perfect for journaling, office note-taking, and signing important documents.',
+        image: `${import.meta.env.BASE_URL}products/doms-trio-ball-pen.webp`,
+        images: [`${import.meta.env.BASE_URL}products/doms-trio-ball-pen.webp`],
+        isNew: true
+    }
+];
 
 const DEFAULT_LINK_CLICKS = {
     'Main URL Visits (Homepage Loads)': 0
@@ -53,10 +66,10 @@ export const StoreProvider = ({ children }) => {
 
     const loadLocalProducts = () => {
         try {
-            const localData = localStorage.getItem('parikh-products');
+            const localData = safeGetItem('parikh-products');
             if (localData) {
                 const parsed = JSON.parse(localData);
-                if (Array.isArray(parsed)) {
+                if (Array.isArray(parsed) && parsed.length > 0) {
                     const normalized = parsed.map(p => ({
                         ...p,
                         mrp: typeof p.mrp === 'number' ? p.mrp : p.price,
@@ -67,12 +80,13 @@ export const StoreProvider = ({ children }) => {
                     return;
                 }
             }
-            const hasInitialized = localStorage.getItem('parikh-products-initialized');
-            if (hasInitialized) {
+            const hasSeededCatalog = safeGetItem('parikh-products-v2-seeded');
+            if (hasSeededCatalog) {
                 setProducts([]);
                 return;
             }
-            localStorage.setItem('parikh-products-initialized', 'true');
+            safeSetItem('parikh-products-v2-seeded', 'true');
+            safeSetItem('parikh-products', JSON.stringify(INITIAL_PRODUCTS));
             setProducts(INITIAL_PRODUCTS);
         } catch {
             setProducts(INITIAL_PRODUCTS);
@@ -96,7 +110,14 @@ export const StoreProvider = ({ children }) => {
     };
 
     useEffect(() => {
+        const isPlaceholderApi = API_URL.includes('YOUR_DEPLOYED_BACKEND_URL');
+
         const fetchProducts = async () => {
+            if (isPlaceholderApi) {
+                loadLocalProducts();
+                setLoadingProducts(false);
+                return;
+            }
             try {
                 const response = await fetch(`${API_URL}/products`);
                 if (response.ok) {
@@ -122,6 +143,11 @@ export const StoreProvider = ({ children }) => {
         };
 
         const fetchOrders = async () => {
+            if (isPlaceholderApi) {
+                loadLocalOrders();
+                setLoadingOrders(false);
+                return;
+            }
             try {
                 const response = await fetch(`${API_URL}/orders`);
                 if (response.ok) {
@@ -366,10 +392,12 @@ export const StoreProvider = ({ children }) => {
     return (
         <StoreContext.Provider value={{
             products,
+            loadingProducts,
             addProduct,
             updateProduct,
             deleteProduct,
             orders,
+            loadingOrders,
             placeOrder,
             updateOrderStatus,
             cancelOrder,
