@@ -17,7 +17,7 @@ const CinematicIntro = ({ onComplete }) => {
         <AnimatePresence onExitComplete={onComplete}>
             {isVisible && (
                 <motion.div
-                    className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden pointer-events-none"
+                    className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden pointer-events-none touch-none"
                     initial={{ opacity: 1 }}
                     exit={{ opacity: 0, transition: { duration: 0.8, delay: 0.4 } }}
                 >

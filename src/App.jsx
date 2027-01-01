@@ -29,6 +29,20 @@ function App() {
   const [showIntro, setShowIntro] = React.useState(true);
 
   React.useEffect(() => {
+    if (showIntro) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, [showIntro]);
+
+  React.useEffect(() => {
     const timer = setTimeout(() => {
       setShowIntro(false);
     }, 3500); // Fail-safe timeout to ensure site is never stuck blank

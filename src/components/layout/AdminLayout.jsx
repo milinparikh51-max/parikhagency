@@ -23,7 +23,7 @@ const AdminLayout = () => {
                     isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >
-                <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
+                <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center" style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))' }}>
                     <Link 
                         to="/admin" 
                         onClick={() => setIsSidebarOpen(false)}
@@ -75,7 +75,7 @@ const AdminLayout = () => {
                     </Link>
                 </nav>
 
-                <div className="p-4 border-t border-gray-200 dark:border-gray-800">
+                <div className="p-4 border-t border-gray-200 dark:border-gray-800" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
                     <Link to="/" className="flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50/10 rounded-lg transition-colors">
                         <LogOut className="w-5 h-5" />
                         Exit Admin
@@ -86,7 +86,7 @@ const AdminLayout = () => {
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col h-screen overflow-hidden">
                 {/* Mobile Header */}
-                <header className="md:hidden bg-white dark:bg-dark-card border-b border-gray-200 dark:border-gray-800 h-16 flex items-center justify-between px-6 shrink-0">
+                <header className="md:hidden bg-white dark:bg-dark-card border-b border-gray-200 dark:border-gray-800 min-h-16 flex items-center justify-between px-6 shrink-0" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
                     <div className="flex items-center gap-3">
                         <button 
                             onClick={() => setIsSidebarOpen(true)}
@@ -99,7 +99,7 @@ const AdminLayout = () => {
                 </header>
 
                 {/* Main panel scroll container */}
-                <main className="flex-grow overflow-y-auto p-4 md:p-8">
+                <main className="flex-grow overflow-y-auto overscroll-contain p-4 md:p-8" style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}>
                     <Outlet />
                 </main>
             </div>

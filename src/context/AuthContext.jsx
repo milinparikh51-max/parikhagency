@@ -1,11 +1,35 @@
 import React, { createContext, useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+const safeGetItem = (key) => {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+};
+
+const safeSetItem = (key, value) => {
+    try {
+        localStorage.setItem(key, value);
+    } catch (error) {
+        console.warn(`Could not save "${key}" to localStorage:`, error);
+    }
+};
+
+const safeRemoveItem = (key) => {
+    try {
+        localStorage.removeItem(key);
+    } catch {
+        // ignore storage errors (e.g. iOS Safari Private Browsing)
+    }
+};
+
 const getApiUrl = () => {
     if (import.meta.env.VITE_API_URL) {
         return import.meta.env.VITE_API_URL;
     }
-    const customUrl = localStorage.getItem('custom_api_url');
+    const customUrl = safeGetItem('custom_api_url');
     if (customUrl) {
         return customUrl;
     }
@@ -57,7 +81,7 @@ export const AuthProvider = ({ children }) => {
             if (response.ok) {
                 const loggedInUser = await response.json();
                 setUser(loggedInUser);
-                localStorage.setItem('user', JSON.stringify(loggedInUser));
+                safeSetItem('user', JSON.stringify(loggedInUser));
                 return loggedInUser;
             } else {
                 const errorData = await response.json();
@@ -76,26 +100,26 @@ export const AuthProvider = ({ children }) => {
                         if (isValidAdmin) {
                             const adminUser = { id: 1, name: 'Milin Parikh', email: 'milinparikh80@gmail.com', role: 'admin' };
                             setUser(adminUser);
-                            localStorage.setItem('user', JSON.stringify(adminUser));
+                            safeSetItem('user', JSON.stringify(adminUser));
                             resolve(adminUser);
                         } else {
                             reject('Invalid admin credentials. Try "admin" and "admin12"');
                         }
                     } else {
                         // User login - check localStorage "users" database first
-                        const storedUsers = JSON.parse(localStorage.getItem('parikhagency_users') || '[]');
+                        const storedUsers = JSON.parse(safeGetItem('parikhagency_users') || '[]');
                         const foundUser = storedUsers.find(u => u.email === email && u.password === password);
 
                         if (foundUser) {
                             const userObj = { ...foundUser, role: 'user' };
                             setUser(userObj);
-                            localStorage.setItem('user', JSON.stringify(userObj));
+                            safeSetItem('user', JSON.stringify(userObj));
                             resolve(userObj);
                         } else if (email === 'user@demo.com' && password === 'password') {
                             // Fallback demo user
                             const demoUser = { id: 2, name: 'Demo User', email, role: 'user' };
                             setUser(demoUser);
-                            localStorage.setItem('user', JSON.stringify(demoUser));
+                            safeSetItem('user', JSON.stringify(demoUser));
                             resolve(demoUser);
                         } else {
                             // Check if email exists but wrong password (for better error msg)
@@ -125,7 +149,7 @@ export const AuthProvider = ({ children }) => {
             if (response.ok) {
                 const newUser = await response.json();
                 setUser(newUser);
-                localStorage.setItem('user', JSON.stringify(newUser));
+                safeSetItem('user', JSON.stringify(newUser));
                 return newUser;
             } else {
                 const errorData = await response.json();
@@ -136,7 +160,7 @@ export const AuthProvider = ({ children }) => {
 
             return new Promise((resolve, reject) => {
                 setTimeout(() => {
-                    const storedUsers = JSON.parse(localStorage.getItem('parikhagency_users') || '[]');
+                    const storedUsers = JSON.parse(safeGetItem('parikhagency_users') || '[]');
 
                     // Check if email already exists
                     if (storedUsers.some(u => u.email === userData.email)) {
@@ -147,12 +171,12 @@ export const AuthProvider = ({ children }) => {
                     // Add new user
                     const newUser = { ...userData, id: Date.now() };
                     const updatedUsers = [...storedUsers, newUser];
-                    localStorage.setItem('parikhagency_users', JSON.stringify(updatedUsers));
+                    safeSetItem('parikhagency_users', JSON.stringify(updatedUsers));
 
                     // Auto login after register
                     const userObj = { ...newUser, role: 'user' };
                     setUser(userObj);
-                    localStorage.setItem('user', JSON.stringify(userObj));
+                    safeSetItem('user', JSON.stringify(userObj));
                     resolve(userObj);
                 }, 800);
             });
@@ -161,7 +185,7 @@ export const AuthProvider = ({ children }) => {
 
     const logout = () => {
         setUser(null);
-        localStorage.removeItem('user');
+        safeRemoveItem('user');
         navigate('/login');
     };
 
@@ -169,7 +193,7 @@ export const AuthProvider = ({ children }) => {
     const initiatePasswordReset = async (email) => {
         return new Promise((resolve, reject) => {
             setTimeout(() => {
-                const storedUsers = JSON.parse(localStorage.getItem('parikhagency_users') || '[]');
+                const storedUsers = JSON.parse(safeGetItem('parikhagency_users') || '[]');
                 const userExists = storedUsers.find(u => u.email === email);
 
                 if (!userExists && email !== "user@demo.com") {
@@ -186,7 +210,7 @@ export const AuthProvider = ({ children }) => {
                     otp,
                     expiresAt: Date.now() + 5 * 60 * 1000
                 };
-                localStorage.setItem('reset_otp', JSON.stringify(resetData));
+                safeSetItem('reset_otp', JSON.stringify(resetData));
 
                 // SIMULATE EMAIL SENDING
                 alert(`[DEMO MODE] Your OTP is: ${otp}`);
@@ -200,7 +224,7 @@ export const AuthProvider = ({ children }) => {
     const verifyOtp = async (email, otp) => {
         return new Promise((resolve, reject) => {
             setTimeout(() => {
-                const storedResetData = localStorage.getItem('reset_otp');
+                const storedResetData = safeGetItem('reset_otp');
                 if (!storedResetData) {
                     reject("Session expired. Please request a new OTP.");
                     return;
@@ -214,7 +238,7 @@ export const AuthProvider = ({ children }) => {
                 }
 
                 if (Date.now() > expiresAt) {
-                    localStorage.removeItem('reset_otp');
+                    safeRemoveItem('reset_otp');
                     reject("OTP expired.");
                     return;
                 }
@@ -232,7 +256,7 @@ export const AuthProvider = ({ children }) => {
     const resetPassword = async (email, newPassword) => {
         return new Promise((resolve, reject) => {
             setTimeout(() => {
-                const storedUsers = JSON.parse(localStorage.getItem('parikhagency_users') || '[]');
+                const storedUsers = JSON.parse(safeGetItem('parikhagency_users') || '[]');
                 const userIndex = storedUsers.findIndex(u => u.email === email);
 
                 if (userIndex === -1 && email !== "user@demo.com") {
@@ -248,10 +272,10 @@ export const AuthProvider = ({ children }) => {
 
                 // Update password
                 storedUsers[userIndex].password = newPassword;
-                localStorage.setItem('parikhagency_users', JSON.stringify(storedUsers));
+                safeSetItem('parikhagency_users', JSON.stringify(storedUsers));
 
                 // Clear OTP
-                localStorage.removeItem('reset_otp');
+                safeRemoveItem('reset_otp');
 
                 resolve(true);
             }, 800);

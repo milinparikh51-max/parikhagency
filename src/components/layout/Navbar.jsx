@@ -21,7 +21,10 @@ const Navbar = () => {
     ];
 
     return (
-        <div className="fixed top-5 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8">
+        <div
+            className="fixed top-5 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8"
+            style={{ top: 'max(1.25rem, env(safe-area-inset-top))' }}
+        >
             <nav className="max-w-7xl mx-auto bg-[#090815]/85 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition-all duration-300">
                 <div className="px-6 sm:px-8">
                     <div className="flex justify-between items-center h-16 md:h-18">
@@ -167,7 +170,7 @@ const Navbar = () => {
 
                 {/* Mobile Menu */}
                 {isOpen && (
-                    <div className="md:hidden bg-[#090815]/95 backdrop-blur-2xl border-t border-white/10 rounded-b-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="md:hidden bg-[#090815]/95 backdrop-blur-2xl border-t border-white/10 rounded-b-2xl max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain">
                         <div className="px-6 py-5 space-y-4">
                             <div className="space-y-1">
                                 {navLinks.map((link) => (

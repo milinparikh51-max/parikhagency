@@ -26,6 +26,7 @@ const Layout = () => {
 
     React.useEffect(() => {
         const handleGlobalClick = (e) => {
+            if (e.clientX === 0 && e.clientY === 0) return;
             const id = Date.now() + Math.random();
             const color = Math.random() > 0.5 ? '#0066ff' : '#00ff87';
             const newRipple = { id, x: e.clientX, y: e.clientY, color };
@@ -187,6 +188,10 @@ const Layout = () => {
                 whileTap={{ scale: 0.95 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 20 }}
                 className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 bg-gradient-to-tr from-[#25d366] to-[#128c7e] text-white rounded-full shadow-[0_0_20px_rgba(37,211,102,0.4)] hover:shadow-[0_0_35px_rgba(37,211,102,0.8)] border border-white/20 cursor-pointer group"
+                style={{
+                    bottom: 'max(1.5rem, env(safe-area-inset-bottom))',
+                    right: 'max(1.5rem, env(safe-area-inset-right))'
+                }}
             >
                 {/* Tooltip */}
                 <span className="absolute right-16 bg-[#131125] text-white text-xs font-black uppercase tracking-wider py-2 px-3.5 rounded-xl border border-white/10 shadow-xl opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 pointer-events-none whitespace-nowrap">

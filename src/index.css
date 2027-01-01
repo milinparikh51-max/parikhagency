@@ -34,6 +34,13 @@
 
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -55,31 +62,91 @@ body {
 
 /* iOS Safari backdrop-filter compatibility */
 .backdrop-blur-xs {
+  backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
 .backdrop-blur-sm {
+  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
 .backdrop-blur {
+  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 .backdrop-blur-md {
+  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 .backdrop-blur-lg {
+  backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 .backdrop-blur-xl {
+  backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
 }
 .backdrop-blur-2xl {
+  backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
 }
 .backdrop-blur-3xl {
+  backdrop-filter: blur(64px);
   -webkit-backdrop-filter: blur(64px);
 }
 
-/* iOS safe area bottom padding helper */
+/* iOS safe area helpers */
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
 .pb-safe {
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+/* iOS Safari dynamic viewport height support */
+.min-h-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.h-screen {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* iOS inertia touch scrolling fallback */
+.overflow-y-auto, .overflow-y-scroll, .overflow-x-auto, .overflow-x-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* iOS Safari: Prevent automatic zoom-on-focus on mobile/tablet viewports */
+@media (max-width: 1024px) {
+  input:not([type]),
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* iOS Safari: Strip native text input appearance overrides (inner shadows/gradients) */
+/* Note: Keep native appearance on <select> so iOS Safari retains dropdown indicator */
+input:not([type]),
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="tel"],
+input[type="url"],
+textarea {
+  -webkit-appearance: none;
+  appearance: none;
 }

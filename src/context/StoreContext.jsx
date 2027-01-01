@@ -4,11 +4,27 @@ const StoreContext = createContext();
 
 export const useStore = () => useContext(StoreContext);
 
+const safeGetItem = (key) => {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+};
+
+const safeSetItem = (key, value) => {
+    try {
+        localStorage.setItem(key, value);
+    } catch (error) {
+        console.warn(`Could not save "${key}" to localStorage:`, error);
+    }
+};
+
 const getApiUrl = () => {
     if (import.meta.env.VITE_API_URL) {
         return import.meta.env.VITE_API_URL;
     }
-    const customUrl = localStorage.getItem('custom_api_url');
+    const customUrl = safeGetItem('custom_api_url');
     if (customUrl) {
         return customUrl;
     }
@@ -92,7 +108,7 @@ export const StoreProvider = ({ children }) => {
                         images: p.images && p.images.length > 0 ? p.images : (p.image ? [p.image] : [])
                     }));
                     setProducts(normalized);
-                    localStorage.setItem('parikh-products', JSON.stringify(normalized));
+                    safeSetItem('parikh-products', JSON.stringify(normalized));
                 } else {
                     console.warn("API response not ok, using localStorage fallback");
                     loadLocalProducts();
@@ -111,7 +127,7 @@ export const StoreProvider = ({ children }) => {
                 if (response.ok) {
                     const data = await response.json();
                     setOrders(data);
-                    localStorage.setItem('parikh-orders', JSON.stringify(data));
+                    safeSetItem('parikh-orders', JSON.stringify(data));
                 } else {
                     console.warn("API response not ok for orders, using localStorage fallback");
                     loadLocalOrders();
@@ -131,8 +147,11 @@ export const StoreProvider = ({ children }) => {
     const addProduct = async (product) => {
         const newProduct = { ...product, id: Date.now() + Math.random() };
         // Optimistic update
-        setProducts(prev => [...prev, newProduct]);
-        localStorage.setItem('parikh-products', JSON.stringify([...products, newProduct]));
+        setProducts(prev => {
+            const updated = [...prev, newProduct];
+            safeSetItem('parikh-products', JSON.stringify(updated));
+            return updated;
+        });
         
         try {
             const response = await fetch(`${API_URL}/products`, {
@@ -146,7 +165,7 @@ export const StoreProvider = ({ children }) => {
                 const savedProduct = await response.json();
                 setProducts(prev => {
                     const updated = prev.map(p => p.id === newProduct.id ? savedProduct : p);
-                    localStorage.setItem('parikh-products', JSON.stringify(updated));
+                    safeSetItem('parikh-products', JSON.stringify(updated));
                     return updated;
                 });
             }
@@ -158,7 +177,7 @@ export const StoreProvider = ({ children }) => {
     const updateProduct = async (id, updatedData) => {
         setProducts(prev => {
             const updated = prev.map(p => p.id === id ? { ...p, ...updatedData } : p);
-            localStorage.setItem('parikh-products', JSON.stringify(updated));
+            safeSetItem('parikh-products', JSON.stringify(updated));
             return updated;
         });
 
@@ -178,7 +197,7 @@ export const StoreProvider = ({ children }) => {
     const deleteProduct = async (id) => {
         setProducts(prev => {
             const updated = prev.filter(p => p.id !== id);
-            localStorage.setItem('parikh-products', JSON.stringify(updated));
+            safeSetItem('parikh-products', JSON.stringify(updated));
             return updated;
         });
 
@@ -218,8 +237,11 @@ export const StoreProvider = ({ children }) => {
         };
 
         // Optimistic update
-        setOrders(prev => [newOrder, ...prev]);
-        localStorage.setItem('parikh-orders', JSON.stringify([newOrder, ...orders]));
+        setOrders(prev => {
+            const updated = [newOrder, ...prev];
+            safeSetItem('parikh-orders', JSON.stringify(updated));
+            return updated;
+        });
 
         try {
             const response = await fetch(`${API_URL}/orders`, {
@@ -233,7 +255,7 @@ export const StoreProvider = ({ children }) => {
                 const savedOrder = await response.json();
                 setOrders(prev => {
                     const updated = prev.map(o => o.id === newOrder.id ? savedOrder : o);
-                    localStorage.setItem('parikh-orders', JSON.stringify(updated));
+                    safeSetItem('parikh-orders', JSON.stringify(updated));
                     return updated;
                 });
                 return savedOrder;
@@ -247,7 +269,7 @@ export const StoreProvider = ({ children }) => {
     const updateOrderStatus = async (orderId, status) => {
         setOrders(prev => {
             const updated = prev.map(o => o.id === orderId ? { ...o, status } : o);
-            localStorage.setItem('parikh-orders', JSON.stringify(updated));
+            safeSetItem('parikh-orders', JSON.stringify(updated));
             return updated;
         });
 
@@ -267,7 +289,7 @@ export const StoreProvider = ({ children }) => {
     const cancelOrder = async (orderId, reason) => {
         setOrders(prev => {
             const updated = prev.map(o => o.id === orderId ? { ...o, status: 'Cancelled', cancellationReason: reason } : o);
-            localStorage.setItem('parikh-orders', JSON.stringify(updated));
+            safeSetItem('parikh-orders', JSON.stringify(updated));
             return updated;
         });
 
@@ -287,7 +309,7 @@ export const StoreProvider = ({ children }) => {
     const deleteOrder = async (orderId) => {
         setOrders(prev => {
             const updated = prev.filter(o => o.id !== orderId);
-            localStorage.setItem('parikh-orders', JSON.stringify(updated));
+            safeSetItem('parikh-orders', JSON.stringify(updated));
             return updated;
         });
 
@@ -323,7 +345,7 @@ export const StoreProvider = ({ children }) => {
     });
 
     useEffect(() => {
-        localStorage.setItem('parikh-link-clicks', JSON.stringify(linkClicks));
+        safeSetItem('parikh-link-clicks', JSON.stringify(linkClicks));
     }, [linkClicks]);
 
     const trackClick = (linkKey) => {

@@ -14,10 +14,28 @@ const PaymentModal = ({ isOpen, onClose, totalAmount, onConfirmPayment }) => {
     // Dynamic UPI URL for Auto Amount Adjust
     const upiUrl = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${totalAmount}&cu=INR`;
 
-    const handleCopy = () => {
-        navigator.clipboard.writeText(UPI_ID);
-        setIsCopied(true);
-        setTimeout(() => setIsCopied(false), 2000);
+    const handleCopy = async () => {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(UPI_ID);
+            } else {
+                const textArea = document.createElement('textarea');
+                textArea.value = UPI_ID;
+                textArea.setAttribute('readonly', '');
+                textArea.style.position = 'fixed';
+                textArea.style.opacity = '0';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                textArea.setSelectionRange(0, UPI_ID.length);
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+            }
+            setIsCopied(true);
+            setTimeout(() => setIsCopied(false), 2000);
+        } catch {
+            setError('Could not copy automatically. Please long-press the UPI ID to copy.');
+        }
     };
 
     const handleSubmit = (e) => {
@@ -48,14 +66,14 @@ const PaymentModal = ({ isOpen, onClose, totalAmount, onConfirmPayment }) => {
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 overflow-y-auto">
                     {/* Backdrop */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                        className="fixed inset-0 bg-black/60 backdrop-blur-sm"
                     />
 
                     {/* Modal */}
@@ -63,10 +81,10 @@ const PaymentModal = ({ isOpen, onClose, totalAmount, onConfirmPayment }) => {
                         initial={{ scale: 0.95, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         exit={{ scale: 0.95, opacity: 0 }}
-                        className="relative w-full max-w-md bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden"
+                        className="relative w-full max-w-md max-h-[90dvh] flex flex-col bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden my-auto"
                     >
                         {/* Header */}
-                        <div className="flex justify-between items-center p-6 border-b border-gray-100 dark:border-gray-800">
+                        <div className="flex justify-between items-center p-6 border-b border-gray-100 dark:border-gray-800 shrink-0">
                             <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
                                 <Smartphone className="w-6 h-6 text-blue-600" />
                                 Payment Verification
@@ -80,7 +98,7 @@ const PaymentModal = ({ isOpen, onClose, totalAmount, onConfirmPayment }) => {
                         </div>
 
                         {/* Content */}
-                        <div className="p-6 space-y-6">
+                        <div className="p-6 space-y-6 overflow-y-auto overscroll-contain">
 
                             {/* Amount Display */}
                             <div className="text-center">
@@ -98,9 +116,19 @@ const PaymentModal = ({ isOpen, onClose, totalAmount, onConfirmPayment }) => {
                                         style={{ width: '192px', height: '192px' }}
                                     />
                                 </div>
-                                <p className="text-xs text-gray-500 text-center">
-                                    Scan with any UPI App <br />
-                                    (GPay, PhonePe, Paytm, BHIM)
+                            </div>
+
+                            {/* Mobile-only Direct UPI App Link */}
+                            <div className="block md:hidden text-center pb-4 border-b border-gray-100 dark:border-gray-800">
+                                <a
+                                    href={upiUrl}
+                                    className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20 active:scale-[0.98]"
+                                >
+                                    <Smartphone className="w-5 h-5" />
+                                    <span>Pay with Installed UPI App</span>
+                                </a>
+                                <p className="text-[10px] text-gray-500 mt-2">
+                                    Tapping will open your installed UPI app to make the payment directly
                                 </p>
                             </div>
 
@@ -130,6 +158,10 @@ const PaymentModal = ({ isOpen, onClose, totalAmount, onConfirmPayment }) => {
                                         value={transactionId}
                                         onChange={(e) => setTransactionId(e.target.value)}
                                         placeholder="e.g. 304512345678"
+                                        autoComplete="off"
+                                        autoCapitalize="off"
+                                        autoCorrect="off"
+                                        spellCheck="false"
                                         className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
                                     />
                                     {error && <p className="text-red-500 text-xs mt-1">{error}</p>}

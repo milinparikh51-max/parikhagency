@@ -65,9 +65,9 @@ const CartDrawer = () => {
                             animate={{ x: 0 }}
                             exit={{ x: '100%' }}
                             transition={{ type: 'spring', damping: 20, stiffness: 300 }}
-                            className="fixed right-0 top-0 h-full w-full max-w-md bg-white dark:bg-dark-bg shadow-2xl z-[70] flex flex-col border-l border-gray-100 dark:border-dark-card"
+                            className="fixed right-0 inset-y-0 w-full max-w-md bg-white dark:bg-dark-bg shadow-2xl z-[70] flex flex-col border-l border-gray-100 dark:border-dark-card"
                         >
-                            <div className="p-6 flex justify-between items-center border-b border-gray-100 dark:border-dark-card">
+                            <div className="p-6 pt-safe flex justify-between items-center border-b border-gray-100 dark:border-dark-card" style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))' }}>
                                 <h2 className="text-xl font-bold flex items-center gap-2 text-gray-900 dark:text-white">
                                     <ShoppingBag className="w-5 h-5" /> Your Cart
                                 </h2>
@@ -79,7 +79,7 @@ const CartDrawer = () => {
                                 </button>
                             </div>
 
-                            <div className="flex-grow overflow-y-auto p-6 space-y-6">
+                            <div className="flex-grow overflow-y-auto overscroll-contain p-6 space-y-6">
                                 {cart.length === 0 ? (
                                     <div className="text-center py-20 text-gray-500">
                                         <p>Your cart is empty.</p>

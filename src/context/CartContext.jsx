@@ -17,7 +17,11 @@ export const CartProvider = ({ children }) => {
     const [isCartOpen, setIsCartOpen] = useState(false);
 
     useEffect(() => {
-        localStorage.setItem('parikh-cart', JSON.stringify(cart));
+        try {
+            localStorage.setItem('parikh-cart', JSON.stringify(cart));
+        } catch (error) {
+            console.warn('Could not persist cart to localStorage:', error);
+        }
     }, [cart]);
 
     const addToCart = (product, customization = null) => {

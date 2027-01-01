@@ -153,8 +153,8 @@ const MyOrdersPage = () => {
 
             {/* Cancel Modal */}
             {isModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                    <div className="bg-white dark:bg-dark-card rounded-xl p-6 w-full max-w-md shadow-2xl border border-gray-100 dark:border-gray-800">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-black/50 backdrop-blur-sm">
+                    <div className="bg-white dark:bg-dark-card rounded-xl p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-gray-800">
                         <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Cancel Order</h3>
                         <p className="text-gray-500 mb-4">Please specify a reason for cancelling this order.</p>
                         <textarea

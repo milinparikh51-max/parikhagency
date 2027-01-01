@@ -9,8 +9,8 @@ const InvoiceModal = ({ order, isOpen, onClose }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm print:bg-white print:static print:h-auto print:w-auto">
-            <div className="bg-white w-full max-w-3xl rounded-xl shadow-2xl overflow-hidden print:shadow-none print:w-full print:max-w-none">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-black/50 backdrop-blur-sm print:bg-white print:static print:h-auto print:w-auto print:p-0">
+            <div className="bg-white w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-xl shadow-2xl print:max-h-none print:overflow-visible print:shadow-none print:w-full print:max-w-none">
 
                 {/* Header Actions (Hidden in Print) */}
                 <div className="flex justify-between items-center p-4 border-b border-gray-100 print:hidden bg-gray-50">
