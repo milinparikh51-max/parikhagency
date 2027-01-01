@@ -118,7 +118,6 @@ const HomePage = () => {
             <section className="relative pt-6 pb-8 md:pt-10 md:pb-12 overflow-hidden">
                 {/* Decorative floating stars & doodles */}
                 <StarDoodle className="w-6 h-6 text-[#171717]/80 absolute top-24 left-4 md:left-10 pointer-events-none hidden sm:block" />
-                <StarDoodle className="w-8 h-8 text-[#743BFF] absolute bottom-10 right-6 pointer-events-none hidden md:block" />
 
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
