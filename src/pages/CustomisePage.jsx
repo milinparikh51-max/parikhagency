@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useCart } from '../context/CartContext';
@@ -26,14 +26,9 @@ const CustomisePage = () => {
     // Filter out products that cannot be customized
     const customizableProducts = products.filter(p => p.customisable !== 'can not customised');
 
-    // Default to first customizable product if available, else null
-    const [selectedProduct, setSelectedProduct] = useState(customizableProducts.length > 0 ? customizableProducts[0] : null);
-
-    useEffect(() => {
-        if (!selectedProduct && customizableProducts.length > 0) {
-            setSelectedProduct(customizableProducts[0]);
-        }
-    }, [customizableProducts, selectedProduct]);
+    // Default to user selection or first customizable product
+    const [pickedProduct, setSelectedProduct] = useState(null);
+    const selectedProduct = pickedProduct || customizableProducts[0] || null;
     const [customText, setCustomText] = useState("");
     const [customImage, setCustomImage] = useState(null);
     const [selectedFont, setSelectedFont] = useState(FONTS[0].value);

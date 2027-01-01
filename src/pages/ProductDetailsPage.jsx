@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { useCart } from '../context/CartContext';
@@ -45,11 +45,9 @@ const ProductDetailsPage = () => {
         ? product.images 
         : (product?.image ? [product.image] : []);
 
-    useEffect(() => {
-        if (product) {
-            setActiveImage(product.image || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80');
-        }
-    }, [id, product]);
+    const currentImage = (activeImage && productImages.includes(activeImage))
+        ? activeImage
+        : (product?.image || productImages[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80');
 
 
     if (loading) return <div className="p-20 text-center">Loading...</div>;
@@ -88,7 +86,7 @@ const ProductDetailsPage = () => {
                 >
                     <div className="bg-gray-50 dark:bg-dark-card rounded-2xl p-8 flex items-center justify-center relative min-h-[400px]">
                         <img
-                            src={activeImage || product.image || productImages[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80'}
+                            src={currentImage}
                             alt={product.name}
                             className="max-w-full max-h-[400px] object-contain drop-shadow-xl hover:scale-105 transition-transform duration-500"
                         />
@@ -112,7 +110,7 @@ const ProductDetailsPage = () => {
                                     key={idx}
                                     onClick={() => setActiveImage(img)}
                                     className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-all flex-shrink-0 bg-white dark:bg-dark-card ${
-                                        activeImage === img ? 'border-primary' : 'border-transparent hover:border-gray-300 dark:hover:border-gray-700'
+                                        currentImage === img ? 'border-primary' : 'border-transparent hover:border-gray-300 dark:hover:border-gray-700'
                                     }`}
                                 >
                                     <img src={img} alt={`${product.name} view ${idx + 1}`} className="w-full h-full object-cover" />
