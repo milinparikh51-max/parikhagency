@@ -50,8 +50,8 @@ export const CartProvider = ({ children }) => {
 
     const clearCart = () => setCart([]);
 
-    const cartTotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-    const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+    const cartTotal = cart.reduce((acc, item) => acc + ((Number(item.price) || 0) * (Number(item.quantity) || 0)), 0);
+    const cartCount = cart.reduce((acc, item) => acc + (Number(item.quantity) || 0), 0);
 
     return (
         <CartContext.Provider value={{

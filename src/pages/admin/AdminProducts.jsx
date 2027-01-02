@@ -222,9 +222,9 @@ const AdminProducts = () => {
                                 </td>
                                 <td className="px-6 py-4">
                                     <div className="flex flex-col">
-                                        <span className="font-bold text-[#00a896]">₹{product.price.toLocaleString('en-IN')}</span>
-                                        {product.mrp && product.mrp > product.price && (
-                                            <span className="text-xs text-gray-400 line-through">₹{product.mrp.toLocaleString('en-IN')}</span>
+                                        <span className="font-bold text-[#00a896]">₹{(Number(product.price) || 0).toLocaleString('en-IN')}</span>
+                                        {(Number(product.mrp) || 0) > (Number(product.price) || 0) && (
+                                            <span className="text-xs text-gray-400 line-through">₹{(Number(product.mrp) || 0).toLocaleString('en-IN')}</span>
                                         )}
                                     </div>
                                 </td>

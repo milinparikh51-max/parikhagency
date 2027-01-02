@@ -79,9 +79,11 @@ const ProductDetailsPage = () => {
         addToCart(product, customText ? { text: customText, color: selectedColor } : null);
     };
 
-    const hasDiscount = product.mrp && product.mrp > product.price;
+    const price = Number(product.price) || 0;
+    const mrp = Number(product.mrp) || 0;
+    const hasDiscount = mrp > price;
     const discountPercent = hasDiscount
-        ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
+        ? Math.round(((mrp - price) / mrp) * 100)
         : 0;
 
     return (

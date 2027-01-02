@@ -54,10 +54,13 @@ const normalizeProduct = (p) => {
     const rawImages = Array.isArray(p.images) && p.images.length > 0
         ? p.images.map(resolveProductAsset).filter(Boolean)
         : (mainImage ? [mainImage] : []);
+    const priceNum = Number(p.price) || 0;
+    const mrpNum = Number(p.mrp);
     return {
         ...p,
         category: (p.category || '').trim(),
-        mrp: typeof p.mrp === 'number' ? p.mrp : p.price,
+        price: priceNum,
+        mrp: Number.isFinite(mrpNum) && mrpNum > 0 ? mrpNum : priceNum,
         customisable: p.customisable || 'can customise',
         image: mainImage || rawImages[0] || '',
         images: rawImages
@@ -134,12 +137,7 @@ export const StoreProvider = ({ children }) => {
                 const response = await fetch(`${API_URL}/products`);
                 if (response.ok) {
                     const data = await response.json();
-                    const normalized = data.map(p => ({
-                        ...p,
-                        mrp: typeof p.mrp === 'number' ? p.mrp : p.price,
-                        customisable: p.customisable || 'can customise',
-                        images: p.images && p.images.length > 0 ? p.images : (p.image ? [p.image] : [])
-                    }));
+                    const normalized = data.map(normalizeProduct);
                     setProducts(normalized);
                     safeSetItem('parikh-products', JSON.stringify(normalized));
                 } else {

@@ -85,8 +85,8 @@ const InvoiceModal = ({ order, isOpen, onClose }) => {
                                         )}
                                     </td>
                                     <td className="text-center py-4 text-gray-600">{item.quantity}</td>
-                                    <td className="text-right py-4 text-gray-600">₹{item.price.toLocaleString()}</td>
-                                    <td className="text-right py-4 font-medium text-gray-900">₹{(item.price * item.quantity).toLocaleString()}</td>
+                                    <td className="text-right py-4 text-gray-600">₹{(Number(item.price) || 0).toLocaleString('en-IN')}</td>
+                                    <td className="text-right py-4 font-medium text-gray-900">₹{((Number(item.price) || 0) * (Number(item.quantity) || 0)).toLocaleString('en-IN')}</td>
                                 </tr>
                             ))}
                         </tbody>
