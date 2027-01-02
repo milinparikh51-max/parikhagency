@@ -44,16 +44,26 @@ const Navbar = () => {
         return location.pathname.startsWith(path);
     };
 
+    useEffect(() => {
+        if (!location.hash) return;
+        const targetId = location.hash.replace('#', '');
+        const timer = setTimeout(() => {
+            document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+        }, 120);
+        return () => clearTimeout(timer);
+    }, [location.pathname, location.hash]);
+
     const handleNavClick = (path, name) => {
         setIsOpen(false);
         trackClick(`Navbar: ${name}`);
         if (path.startsWith('/#')) {
             const targetId = path.replace('/#', '');
+            if (targetId === 'contact') {
+                document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
             if (location.pathname !== '/') {
-                navigate('/');
-                setTimeout(() => {
-                    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
-                }, 150);
+                navigate(`/#${targetId}`);
             } else {
                 document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
             }

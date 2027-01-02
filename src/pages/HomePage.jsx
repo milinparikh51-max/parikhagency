@@ -257,8 +257,11 @@ const HomePage = () => {
                                     className="min-w-[168px] sm:min-w-[180px] lg:min-w-0 snap-start"
                                 >
                                     <Link
-                                        to="/products"
-                                        state={{ category: cat.category }}
+                                        to={
+                                            cat.category === 'All'
+                                                ? '/products'
+                                                : `/products?category=${encodeURIComponent(cat.category)}`
+                                        }
                                         onClick={() => trackClick(`Category: ${cat.title}`)}
                                         className={`group flex flex-col justify-between h-full rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 ${cat.cardClass}`}
                                     >

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useLocation, useSearchParams, Link } from 'react-router-dom';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { Search, Sparkles, X } from 'lucide-react';
@@ -11,9 +11,25 @@ const ProductsPage = () => {
     const { products, loadingProducts } = useStore();
     const location = useLocation();
     const [searchParams, setSearchParams] = useSearchParams();
-    const [activeCategory, setActiveCategory] = useState(location.state?.category || 'All');
 
+    const activeCategory = searchParams.get('category') || location.state?.category || 'All';
     const query = searchParams.get('q') || '';
+
+    const setActiveCategory = (cat) => {
+        const next = new URLSearchParams(searchParams);
+        if (cat === 'All') {
+            next.delete('category');
+        } else {
+            next.set('category', cat);
+        }
+        setSearchParams(next);
+    };
+
+    const clearQuery = () => {
+        const next = new URLSearchParams(searchParams);
+        next.delete('q');
+        setSearchParams(next);
+    };
 
     const filteredProducts = useMemo(() => {
         const q = query.trim().toLowerCase();
@@ -71,7 +87,7 @@ const ProductsPage = () => {
                         Showing results for &ldquo;{query}&rdquo;
                         <button
                             type="button"
-                            onClick={() => setSearchParams({})}
+                            onClick={clearQuery}
                             aria-label="Clear search"
                             className="ml-1 hover:text-[#743BFF] cursor-pointer"
                         >

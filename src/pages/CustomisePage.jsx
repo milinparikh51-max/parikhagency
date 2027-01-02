@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion as Motion } from 'framer-motion';
 import { ShoppingCart, ArrowLeft, Upload, X, MessageCircle, Sparkles } from 'lucide-react';
 import { useCart } from '../context/CartContext';
@@ -23,6 +23,7 @@ const WHATSAPP_URL = 'https://wa.me/916357533557';
 const CustomisePage = () => {
     const { addToCart } = useCart();
     const { products, loadingProducts } = useStore();
+    const navigate = useNavigate();
     const fileInputRef = useRef(null);
 
     const customizableProducts = products.filter((p) => p.customisable !== 'can not customised');
@@ -100,7 +101,7 @@ const CustomisePage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
             <button
                 type="button"
-                onClick={() => window.history.back()}
+                onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#171717]/15 text-sm font-bold text-[#171717] hover:border-[#743BFF] hover:text-[#743BFF] mb-6 transition-colors cursor-pointer"
             >
                 <ArrowLeft className="w-4 h-4" /> Back

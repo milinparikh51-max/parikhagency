@@ -50,7 +50,7 @@ const ProductCard = ({ product }) => {
             <Link to={`/products/${product.id}`} className="block relative flex-shrink-0">
                 <div className="relative aspect-square overflow-hidden bg-[#EFECE4]">
                     <img
-                        src={product.image || `${import.meta.env.BASE_URL}products/doms-trio-ball-pen.webp`}
+                        src={product.image || `${import.meta.env.BASE_URL}images/showcase-mug.jpg`}
                         alt={product.name}
                         loading="lazy"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

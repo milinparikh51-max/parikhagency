@@ -47,7 +47,7 @@ const ProductDetailsPage = () => {
             ? activeImage
             : product?.image ||
               productImages[0] ||
-              `${import.meta.env.BASE_URL}products/doms-trio-ball-pen.webp`;
+              `${import.meta.env.BASE_URL}images/showcase-mug.jpg`;
 
     if (loading) {
         return (
@@ -88,7 +88,7 @@ const ProductDetailsPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
             <button
                 type="button"
-                onClick={() => navigate(-1)}
+                onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/products'))}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#171717]/15 text-sm font-bold text-[#171717] hover:border-[#743BFF] hover:text-[#743BFF] mb-8 transition-colors cursor-pointer"
             >
                 <ArrowLeft className="w-4 h-4" /> Back

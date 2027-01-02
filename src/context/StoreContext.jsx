@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import postgresCatalog from '../data/postgresCatalog.json';
 
 const StoreContext = createContext();
 
@@ -40,20 +41,34 @@ const getApiUrl = () => {
 const API_URL = getApiUrl();
 
 
-const INITIAL_PRODUCTS = [
-    {
-        id: 1781761490565.868,
-        name: 'DOMS trio ball pen',
-        category: 'Pens',
-        price: 69,
-        mrp: 80,
-        customisable: 'can not customised',
-        description: 'The elegant DOMS trio ball pen features a refined design and superior writing performance. Crafted with a premium ink delivery system for clean, consistent lines. Perfect for journaling, office note-taking, and signing important documents.',
-        image: `${import.meta.env.BASE_URL}products/doms-trio-ball-pen.webp`,
-        images: [`${import.meta.env.BASE_URL}products/doms-trio-ball-pen.webp`],
-        isNew: true
+const resolveProductAsset = (src) => {
+    if (!src || typeof src !== 'string') return '';
+    if (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('data:') || src.startsWith('/')) {
+        return src;
     }
-];
+    return `${import.meta.env.BASE_URL}${src}`;
+};
+
+const normalizeProduct = (p) => {
+    const mainImage = resolveProductAsset(p.image);
+    const rawImages = Array.isArray(p.images) && p.images.length > 0
+        ? p.images.map(resolveProductAsset).filter(Boolean)
+        : (mainImage ? [mainImage] : []);
+    return {
+        ...p,
+        mrp: typeof p.mrp === 'number' ? p.mrp : p.price,
+        customisable: p.customisable || 'can customise',
+        image: mainImage || rawImages[0] || '',
+        images: rawImages
+    };
+};
+
+// Exact snapshot synced from PostgreSQL (parikh_agency.products) via `node server/syncCatalog.js`
+const INITIAL_PRODUCTS = postgresCatalog.map(normalizeProduct);
+
+// Bump this version whenever postgresCatalog.json is re-synced so old cached items are cleared on iOS & Android
+const CATALOG_SYNC_KEY = 'parikh-catalog-sync-version';
+const CATALOG_SYNC_VERSION = 'pg-v4-2-products';
 
 const DEFAULT_LINK_CLICKS = {
     'Main URL Visits (Homepage Loads)': 0
@@ -66,26 +81,22 @@ export const StoreProvider = ({ children }) => {
 
     const loadLocalProducts = () => {
         try {
+            const currentSyncVersion = safeGetItem(CATALOG_SYNC_KEY);
+            if (currentSyncVersion !== CATALOG_SYNC_VERSION) {
+                // Replace stale old cached catalog so iOS & Android show the exact PostgreSQL products
+                safeSetItem(CATALOG_SYNC_KEY, CATALOG_SYNC_VERSION);
+                safeSetItem('parikh-products', JSON.stringify(INITIAL_PRODUCTS));
+                setProducts(INITIAL_PRODUCTS);
+                return;
+            }
             const localData = safeGetItem('parikh-products');
             if (localData) {
                 const parsed = JSON.parse(localData);
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                    const normalized = parsed.map(p => ({
-                        ...p,
-                        mrp: typeof p.mrp === 'number' ? p.mrp : p.price,
-                        customisable: p.customisable || 'can customise',
-                        images: p.images && p.images.length > 0 ? p.images : (p.image ? [p.image] : [])
-                    }));
-                    setProducts(normalized);
+                if (Array.isArray(parsed)) {
+                    setProducts(parsed.map(normalizeProduct));
                     return;
                 }
             }
-            const hasSeededCatalog = safeGetItem('parikh-products-v2-seeded');
-            if (hasSeededCatalog) {
-                setProducts([]);
-                return;
-            }
-            safeSetItem('parikh-products-v2-seeded', 'true');
             safeSetItem('parikh-products', JSON.stringify(INITIAL_PRODUCTS));
             setProducts(INITIAL_PRODUCTS);
         } catch {
@@ -178,7 +189,7 @@ export const StoreProvider = ({ children }) => {
             safeSetItem('parikh-products', JSON.stringify(updated));
             return updated;
         });
-        
+
         try {
             const response = await fetch(`${API_URL}/products`, {
                 method: 'POST',

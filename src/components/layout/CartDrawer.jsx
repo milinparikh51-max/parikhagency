@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
-import { X, Trash2, ShoppingBag, MapPin } from 'lucide-react';
+import { X, Trash2, ShoppingBag, MapPin, Minus, Plus } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useStore } from '../../context/StoreContext';
 import { useAuth } from '../../context/AuthContext';
@@ -41,7 +41,7 @@ const isAddressOutsideGujarat = ({ address, state, pincode }) => {
 };
 
 const CartDrawer = () => {
-    const { isCartOpen, setIsCartOpen, cart, removeFromCart, cartTotal, clearCart } = useCart();
+    const { isCartOpen, setIsCartOpen, cart, removeFromCart, updateQuantity, cartTotal, clearCart } = useCart();
     const { placeOrder } = useStore();
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -180,10 +180,37 @@ const CartDrawer = () => {
                                                                 Custom: &ldquo;{item.customization.text}&rdquo; ({item.customization.color})
                                                             </p>
                                                         )}
-                                                        <div className="flex justify-between items-center mt-2">
-                                                            <span className="font-display font-bold text-[#743BFF]">
-                                                                ₹{Number(item.price).toLocaleString('en-IN')} × {item.quantity}
-                                                            </span>
+                                                        <div className="flex justify-between items-center mt-2 gap-2">
+                                                            <div className="flex items-center gap-2">
+                                                                <div className="inline-flex items-center rounded-full border border-[#171717]/15 bg-[#FAF8F2]">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            item.quantity > 1
+                                                                                ? updateQuantity(item.cartId, item.quantity - 1)
+                                                                                : removeFromCart(item.cartId)
+                                                                        }
+                                                                        aria-label={`Decrease quantity of ${item.name}`}
+                                                                        className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-[#EFECE4] text-[#171717] cursor-pointer"
+                                                                    >
+                                                                        <Minus className="w-3.5 h-3.5" />
+                                                                    </button>
+                                                                    <span className="min-w-[1.5rem] text-center text-xs font-bold text-[#171717]">
+                                                                        {item.quantity}
+                                                                    </span>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => updateQuantity(item.cartId, item.quantity + 1)}
+                                                                        aria-label={`Increase quantity of ${item.name}`}
+                                                                        className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-[#EFECE4] text-[#171717] cursor-pointer"
+                                                                    >
+                                                                        <Plus className="w-3.5 h-3.5" />
+                                                                    </button>
+                                                                </div>
+                                                                <span className="font-display font-bold text-sm text-[#743BFF]">
+                                                                    ₹{(Number(item.price) * item.quantity).toLocaleString('en-IN')}
+                                                                </span>
+                                                            </div>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => removeFromCart(item.cartId)}
