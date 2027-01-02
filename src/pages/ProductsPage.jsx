@@ -7,6 +7,15 @@ import { useStore } from '../context/StoreContext';
 
 const CATEGORIES = ['All', 'Pens', 'Mugs', 'Apparel', 'Stationery', 'Accessories'];
 
+const matchesCategory = (productCategory, selectedCategory) => {
+    if (selectedCategory === 'All') return true;
+    const prod = (productCategory || '').trim().toLowerCase();
+    const sel = selectedCategory.trim().toLowerCase();
+    if (prod === sel) return true;
+    // Match singular/plural variants edited in pgAdmin (e.g. "PEN" -> "Pens", "MUG" -> "Mugs")
+    return prod === sel.replace(/s$/, '') || `${prod}s` === sel;
+};
+
 const ProductsPage = () => {
     const { products, loadingProducts } = useStore();
     const location = useLocation();
@@ -34,7 +43,7 @@ const ProductsPage = () => {
     const filteredProducts = useMemo(() => {
         const q = query.trim().toLowerCase();
         return products.filter((p) => {
-            const matchesCat = activeCategory === 'All' || p.category === activeCategory;
+            const matchesCat = matchesCategory(p.category, activeCategory);
             const matchesQuery =
                 !q ||
                 p.name?.toLowerCase().includes(q) ||

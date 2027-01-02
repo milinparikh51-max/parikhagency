@@ -56,6 +56,7 @@ const normalizeProduct = (p) => {
         : (mainImage ? [mainImage] : []);
     return {
         ...p,
+        category: (p.category || '').trim(),
         mrp: typeof p.mrp === 'number' ? p.mrp : p.price,
         customisable: p.customisable || 'can customise',
         image: mainImage || rawImages[0] || '',
@@ -68,7 +69,7 @@ const INITIAL_PRODUCTS = postgresCatalog.map(normalizeProduct);
 
 // Bump this version whenever postgresCatalog.json is re-synced so old cached items are cleared on iOS & Android
 const CATALOG_SYNC_KEY = 'parikh-catalog-sync-version';
-const CATALOG_SYNC_VERSION = 'pg-v4-2-products';
+const CATALOG_SYNC_VERSION = 'pg-v5-2-products';
 
 const DEFAULT_LINK_CLICKS = {
     'Main URL Visits (Homepage Loads)': 0

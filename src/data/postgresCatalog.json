@@ -2,8 +2,8 @@
   {
     "id": 1781802223498,
     "name": "MUG",
-    "category": "Mugs",
-    "price": 170,
+    "category": "MUG",
+    "price": 199,
     "mrp": 250,
     "image": "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=800&q=80",
     "images": [
@@ -16,8 +16,8 @@
   {
     "id": 1781801163377,
     "name": "DOMS TRIO BALL PEN",
-    "category": "Pens",
-    "price": 69,
+    "category": " PEN",
+    "price": 74,
     "mrp": 80,
     "image": "products/doms-trio-ball-pen-1781801163377.webp",
     "images": [
